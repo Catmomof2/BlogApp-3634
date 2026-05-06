@@ -1,9 +1,64 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import Layout from "@/components/Layout";
 import NewsletterSignup from "@/components/NewsletterSignup";
 import { api, Post, formatDate } from "@/lib/api";
 import { marked } from "marked";
+
+// ── Scroll-reveal stanza component ──
+function StanzaReveal({ stanzas }: { stanzas: string[] }) {
+  const [visible, setVisible] = useState<boolean[]>(stanzas.map(() => false));
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    const observers = stanzas.map((_, i) => {
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setVisible(v => { const next = [...v]; next[i] = true; return next; });
+            obs.disconnect();
+          }
+        },
+        { threshold: 0.25 }
+      );
+      if (refs.current[i]) obs.observe(refs.current[i]!);
+      return obs;
+    });
+    return () => observers.forEach(o => o.disconnect());
+  }, [stanzas.length]);
+
+  return (
+    <div style={{ maxWidth: "520px", margin: "0 auto" }}>
+      {stanzas.map((stanza, i) => (
+        <div
+          key={i}
+          ref={el => { refs.current[i] = el; }}
+          style={{
+            marginBottom: "3rem",
+            opacity: visible[i] ? 1 : 0,
+            transform: visible[i] ? "translateY(0)" : "translateY(18px)",
+            transition: "opacity 0.7s ease, transform 0.7s ease",
+            transitionDelay: `${i * 0.05}s`,
+          }}
+        >
+          {stanza.split("\n").map((line, j) => (
+            <div key={j} style={{
+              fontFamily: "Source Serif 4, Georgia, serif",
+              fontSize: "clamp(1.05rem, 2.5vw, 1.2rem)",
+              color: line.match(/^[IVXLCDM]+\.$/) ? "#7eb8a4" : "#c8bfb0",
+              lineHeight: 1.85,
+              letterSpacing: "0.01em",
+              fontStyle: line.match(/^[IVXLCDM]+\.$/) ? "normal" : "italic",
+              fontWeight: line.match(/^[IVXLCDM]+\.$/) ? 500 : 400,
+            }}>
+              {line || "\u00a0"}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface Props {
   slug: string;
@@ -50,10 +105,18 @@ export default function PostPage({ slug }: Props) {
     );
   }
 
+  const isPoem = post.category === 'poem';
   const isEssay = post.category === 'essay';
-  const accentColor = isEssay ? '#c9a84c' : '#8b6bb1';
+  const accentColor = isPoem ? '#7eb8a4' : isEssay ? '#c9a84c' : '#8b6bb1';
+  const backPath = isPoem ? '/poems' : isEssay ? '/essays' : '/stories';
+  const backLabel = isPoem ? 'Poems' : isEssay ? 'Essays' : 'Stories';
   const tags = post.tags.split(',').map(t => t.trim()).filter(Boolean);
   const renderedBody = marked.parse(post.body || '') as string;
+
+  // Split poem body into stanzas (blank-line separated)
+  const stanzas = isPoem
+    ? post.body.split(/\n\n+/).map(s => s.trim()).filter(Boolean)
+    : [];
 
   return (
     <Layout>
@@ -63,9 +126,9 @@ export default function PostPage({ slug }: Props) {
           <div className="max-w-3xl">
             {/* Back link */}
             <div style={{ marginBottom: '2rem' }}>
-              <button onClick={() => navigate(isEssay ? '/essays' : '/stories')}
+              <button onClick={() => navigate(backPath)}
                 style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.65rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4a4040', background: 'none', border: 'none', cursor: 'pointer' }}>
-                ← {isEssay ? 'Essays' : 'Stories'}
+                ← {backLabel}
               </button>
             </div>
 
@@ -121,10 +184,14 @@ export default function PostPage({ slug }: Props) {
 
       {/* Article body */}
       <article>
-        <div className="max-w-6xl mx-auto px-6 py-12">
-          <div className="max-w-2xl prose-dark"
-            dangerouslySetInnerHTML={{ __html: renderedBody }}
-          />
+        <div className="max-w-6xl mx-auto px-6 py-16">
+          {isPoem ? (
+            <StanzaReveal stanzas={stanzas} />
+          ) : (
+            <div className="max-w-2xl prose-dark"
+              dangerouslySetInnerHTML={{ __html: renderedBody }}
+            />
+          )}
         </div>
       </article>
 
@@ -137,7 +204,7 @@ export default function PostPage({ slug }: Props) {
                 Tags:
               </span>
               {tags.map(tag => (
-                <Link href={isEssay ? `/essays?tag=${tag}` : `/stories?tag=${tag}`} key={tag}>
+                <Link href={isPoem ? `/poems` : isEssay ? `/essays?tag=${tag}` : `/stories?tag=${tag}`} key={tag}>
                   <span className="tag-pill cursor-pointer">{tag}</span>
                 </Link>
               ))}

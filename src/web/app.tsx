@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import HomePage from "./pages/index";
 import ArchivePage from "./pages/archive";
 import PostPage from "./pages/post";
+import PoemsPage from "./pages/poems";
 import AboutPage from "./pages/about";
 import ContactPage from "./pages/contact";
 import AdminPage from "./pages/admin";
@@ -21,6 +22,7 @@ function App() {
         <Route path="/stories">
           {() => <ArchivePage category="story" />}
         </Route>
+        <Route path="/poems" component={PoemsPage} />
         <Route path="/post/:slug">
           {(params) => <PostPage slug={params.slug} />}
         </Route>

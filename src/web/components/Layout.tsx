@@ -5,6 +5,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/essays", label: "Essays" },
   { href: "/stories", label: "Stories" },
+  { href: "/poems", label: "Poems" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -115,23 +116,95 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      {/* Footer */}
-      <footer style={{ borderTop: '1px solid #2a2a2a', padding: '2.5rem 0' }}>
-        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div style={{ fontFamily: 'Playfair Display, Georgia, serif', color: '#8a8070', fontSize: '0.95rem', fontStyle: 'italic' }}>
-            Amanda Hines
-          </div>
-          <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.65rem', letterSpacing: '0.1em', color: '#8a8070', textTransform: 'uppercase' }}>
-            Essays & Short Stories
-          </div>
-          <div className="flex gap-6">
-            {navLinks.map(l => (
-              <Link key={l.href} href={l.href}>
-                <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.65rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#4a4040', cursor: 'pointer' }}>
-                  {l.label}
-                </span>
+      {/* ── FIX 5: Expanded footer with grouped navigation ── */}
+      <footer style={{ borderTop: '1px solid #2a2a2a', padding: '3.5rem 0 2rem' }}>
+        <div className="max-w-6xl mx-auto px-6">
+          {/* Top row: brand + nav groups */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-10">
+            {/* Brand */}
+            <div className="col-span-2 md:col-span-1">
+              <div style={{ fontFamily: 'Playfair Display, Georgia, serif', fontSize: '1.1rem', color: '#e8e0d0', fontStyle: 'italic', marginBottom: '0.5rem' }}>
+                Amanda Hines
+              </div>
+              <div style={{ fontFamily: 'Source Serif 4, Georgia, serif', fontSize: '0.85rem', color: '#4a4040', lineHeight: 1.65, maxWidth: '200px' }}>
+                Essays & short fiction exploring the texture of ordinary life.
+              </div>
+            </div>
+
+            {/* Read */}
+            <div>
+              <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.6rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#c9a84c', marginBottom: '1rem' }}>
+                Read
+              </div>
+              {[
+                { href: '/essays', label: 'Essays' },
+                { href: '/stories', label: 'Short Stories' },
+                { href: '/poems', label: 'Poems' },
+              ].map(l => (
+                <Link key={l.href} href={l.href}>
+                  <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.68rem', letterSpacing: '0.06em', color: '#5a5050', marginBottom: '0.6rem', cursor: 'pointer', transition: 'color 0.2s' }}
+                    className="hover:text-[#c9a84c]">
+                    {l.label}
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {/* About */}
+            <div>
+              <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.6rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#c9a84c', marginBottom: '1rem' }}>
+                About
+              </div>
+              {[
+                { href: '/about', label: 'About Amanda' },
+                { href: '/contact', label: 'Contact' },
+              ].map(l => (
+                <Link key={l.href} href={l.href}>
+                  <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.68rem', letterSpacing: '0.06em', color: '#5a5050', marginBottom: '0.6rem', cursor: 'pointer', transition: 'color 0.2s' }}
+                    className="hover:text-[#c9a84c]">
+                    {l.label}
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            {/* Stay in touch */}
+            <div>
+              <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.6rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#c9a84c', marginBottom: '1rem' }}>
+                Stay in touch
+              </div>
+              <Link href="/contact">
+                <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.68rem', letterSpacing: '0.06em', color: '#5a5050', marginBottom: '0.6rem', cursor: 'pointer' }}
+                  className="hover:text-[#c9a84c]">
+                  Newsletter
+                </div>
               </Link>
-            ))}
+              <Link href="/contact">
+                <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.68rem', letterSpacing: '0.06em', color: '#5a5050', cursor: 'pointer' }}
+                  className="hover:text-[#c9a84c]">
+                  Send a Message
+                </div>
+              </Link>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div style={{ borderTop: '1px solid #1a1a1a', paddingTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.6rem', letterSpacing: '0.08em', color: '#3a3030' }}>
+                © {new Date().getFullYear()} Amanda Hines — All rights reserved
+              </div>
+              <div className="flex gap-5">
+                {navLinks.map(l => (
+                  <Link key={l.href} href={l.href}>
+                    <span style={{ fontFamily: 'DM Mono, monospace', fontSize: '0.6rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#3a3030', cursor: 'pointer' }}
+                      className="hover:text-[#5a5050]">
+                      {l.label}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </footer>
